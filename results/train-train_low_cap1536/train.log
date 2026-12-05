@@ -1,0 +1,416 @@
+NCCL version 2.31.2+cuda13.3
+
+[2026-12-05 03:03:10] modal:824:824 [0] ncclResult_t nccl_ofi_gin_init(void**, uint64_t, ncclDebugLogger_t):45 NCCL WARN NET/OFI gin: OFI NET plugin has not been initialized. GIN requires the OFI NET plugin to be active.
+
+[2026-12-05 03:03:10] modal:824:824 [0] ncclResult_t nccl_ofi_gin_init(void**, uint64_t, ncclDebugLogger_t):45 NCCL WARN NET/OFI gin: OFI NET plugin has not been initialized. GIN requires the OFI NET plugin to be active.
+
+[2026-12-05 03:03:10] modal:824:824 [0] ncclResult_t nccl_ofi_gin_init(void**, uint64_t, ncclDebugLogger_t):45 NCCL WARN NET/OFI gin: OFI NET plugin has not been initialized. GIN requires the OFI NET plugin to be active.
+12/05/2026 03:03:10 - INFO - halo.runtime.process_group - World process group already has a >= timeout (1:00:00); not shortening to 1:00:00.
+12/05/2026 03:03:10 - INFO - halo.runtime.filesystem - Shared-filesystem scope: {'DIST_SHARED_FILESYSTEM': 'shared', 'DIST_INPUT_SHARED_FILESYSTEM': 'shared', 'DIST_OUTPUT_SHARED_FILESYSTEM': 'shared'} (set DIST_SHARED_FILESYSTEM=0 for per-node local storage).
+12/05/2026 03:03:10 - INFO - halo.runtime.process_group - Initialized distributed: backend=nccl timeout=1:00:00 world_size=1
+/usr/local/lib/python3.12/dist-packages/transformers/training_args.py:1541: FutureWarning: `gradient_checkpointing` is deprecated and will be removed in v6. Use `activation_checkpointing` instead.
+  warnings.warn(f"`{old}` is deprecated and will be removed in v6. Use `{new}` instead.", FutureWarning)
+/usr/local/lib/python3.12/dist-packages/transformers/training_args.py:1541: FutureWarning: `gradient_checkpointing_kwargs` is deprecated and will be removed in v6. Use `activation_checkpointing_kwargs` instead.
+  warnings.warn(f"`{old}` is deprecated and will be removed in v6. Use `{new}` instead.", FutureWarning)
+[INFO|training_args.py:1845] 2026-12-05 03:03:10,662 >> PyTorch: setting up devices
+[INFO|hub.py:454] 2026-12-05 03:03:10,701 >> Offline mode: forcing local_files_only=True
+[INFO|configuration_utils.py:1037] 2026-12-05 03:03:10,702 >> loading configuration file config.json from cache at /root/.cache/huggingface/hub/models--google--gemma-4-26B-A4B-it/snapshots/4d7ae4984b7db7de8f8457170b3f1a419ee76d52/config.json
+[INFO|configuration_utils.py:1109] 2026-12-05 03:03:10,708 >> Model config Gemma4Config {
+  "architectures": [
+    "Gemma4ForConditionalGeneration"
+  ],
+  "audio_config": null,
+  "audio_token_id": 258881,
+  "boa_token_id": 256000,
+  "boi_token_id": 255999,
+  "dtype": "bfloat16",
+  "eoa_token_id": 258883,
+  "eoa_token_index": 258883,
+  "eoi_token_id": 258882,
+  "eos_token_id": [
+    1,
+    106
+  ],
+  "image_token_id": 258880,
+  "initializer_range": 0.02,
+  "model_type": "gemma4",
+  "text_config": {
+    "attention_bias": false,
+    "attention_dropout": 0.0,
+    "attention_k_eq_v": true,
+    "bos_token_id": 2,
+    "dtype": "bfloat16",
+    "enable_moe_block": true,
+    "eos_token_id": 1,
+    "final_logit_softcapping": 30.0,
+    "head_dim": 256,
+    "hidden_activation": "gelu_pytorch_tanh",
+    "hidden_size": 2816,
+    "hidden_size_per_layer_input": 0,
+    "initializer_range": 0.02,
+    "intermediate_size": 2112,
+    "layer_types": [
+      "sliding_attention",
+      "sliding_attention",
+      "sliding_attention",
+      "sliding_attention",
+      "sliding_attention",
+      "full_attention",
+      "sliding_attention",
+      "sliding_attention",
+      "sliding_attention",
+      "sliding_attention",
+      "sliding_attention",
+      "full_attention",
+      "sliding_attention",
+      "sliding_attention",
+      "sliding_attention",
+      "sliding_attention",
+      "sliding_attention",
+      "full_attention",
+      "sliding_attention",
+      "sliding_attention",
+      "sliding_attention",
+      "sliding_attention",
+      "sliding_attention",
+      "full_attention",
+      "sliding_attention",
+      "sliding_attention",
+      "sliding_attention",
+      "sliding_attention",
+      "sliding_attention",
+      "full_attention"
+    ],
+    "max_position_embeddings": 262144,
+    "model_type": "gemma4_text",
+    "moe_intermediate_size": 704,
+    "num_attention_heads": 16,
+    "num_experts": 128,
+    "num_hidden_layers": 30,
+    "num_key_value_heads": 8,
+    "num_kv_shared_layers": 0,
+    "pad_token_id": 0,
+    "per_layer_config": {
+      "05": {
+        "head_dim": 512,
+        "num_key_value_heads": 2
+      },
+      "11": {
+        "head_dim": 512,
+        "num_key_value_heads": 2
+      },
+      "17": {
+        "head_dim": 512,
+        "num_key_value_heads": 2
+      },
+      "23": {
+        "head_dim": 512,
+        "num_key_value_heads": 2
+      },
+      "29": {
+        "head_dim": 512,
+        "num_key_value_heads": 2
+      }
+    },
+    "rms_norm_eps": 1e-06,
+    "rope_parameters": {
+      "full_attention": {
+        "partial_rotary_factor": 0.25,
+        "rope_theta": 1000000.0,
+        "rope_type": "proportional"
+      },
+      "sliding_attention": {
+        "rope_theta": 10000.0,
+        "rope_type": "default"
+      }
+    },
+    "sliding_window": 1024,
+    "tie_word_embeddings": true,
+    "top_k_experts": 8,
+    "use_bidirectional_attention": "vision",
+    "use_cache": true,
+    "use_double_wide_mlp": false,
+    "vocab_size": 262144,
+    "vocab_size_per_layer_input": 262144
+  },
+  "tie_word_embeddings": true,
+  "transformers_version": "5.24.1",
+  "video_token_id": 258884,
+  "vision_config": {
+    "attention_bias": false,
+    "attention_dropout": 0.0,
+    "default_output_length": 280,
+    "dtype": "bfloat16",
+    "global_head_dim": 72,
+    "head_dim": 72,
+    "hidden_activation": "gelu_pytorch_tanh",
+    "hidden_size": 1152,
+    "initializer_range": 0.02,
+    "intermediate_size": 4304,
+    "max_position_embeddings": 131072,
+    "model_type": "gemma4_vision",
+    "num_attention_heads": 16,
+    "num_hidden_layers": 27,
+    "num_key_value_heads": 16,
+    "patch_size": 16,
+    "pooling_kernel_size": 3,
+    "position_embedding_size": 10240,
+    "rms_norm_eps": 1e-06,
+    "rope_parameters": {
+      "rope_theta": 100.0,
+      "rope_type": "axial"
+    },
+    "standardize": true,
+    "use_clipped_linears": false
+  },
+  "vision_soft_tokens_per_image": 280
+}
+
+12/05/2026 03:03:10 - INFO - halo.distributed.parallelism_config - ============================================================
+PARALLELISM: DATA PARALLEL
+  World: 1 (1 nodes × 1 GPUs)
+  Data parallel: 1 distinct batches
+  Gradient sync: 1 ranks
+============================================================
+[INFO|hub.py:454] 2026-12-05 03:03:10,894 >> Offline mode: forcing local_files_only=True
+[INFO|configuration_utils.py:1037] 2026-12-05 03:03:10,894 >> loading configuration file config.json from cache at /root/.cache/huggingface/hub/models--google--gemma-4-26B-A4B-it/snapshots/4d7ae4984b7db7de8f8457170b3f1a419ee76d52/config.json
+[INFO|configuration_utils.py:1109] 2026-12-05 03:03:10,900 >> Model config Gemma4Config {
+  "architectures": [
+    "Gemma4ForConditionalGeneration"
+  ],
+  "audio_config": null,
+  "audio_token_id": 258881,
+  "boa_token_id": 256000,
+  "boi_token_id": 255999,
+  "dtype": "bfloat16",
+  "eoa_token_id": 258883,
+  "eoa_token_index": 258883,
+  "eoi_token_id": 258882,
+  "eos_token_id": [
+    1,
+    106
+  ],
+  "image_token_id": 258880,
+  "initializer_range": 0.02,
+  "model_type": "gemma4",
+  "text_config": {
+    "attention_bias": false,
+    "attention_dropout": 0.0,
+    "attention_k_eq_v": true,
+    "bos_token_id": 2,
+    "dtype": "bfloat16",
+    "enable_moe_block": true,
+    "eos_token_id": 1,
+    "final_logit_softcapping": 30.0,
+    "head_dim": 256,
+    "hidden_activation": "gelu_pytorch_tanh",
+    "hidden_size": 2816,
+    "hidden_size_per_layer_input": 0,
+    "initializer_range": 0.02,
+    "intermediate_size": 2112,
+    "layer_types": [
+      "sliding_attention",
+      "sliding_attention",
+      "sliding_attention",
+      "sliding_attention",
+      "sliding_attention",
+      "full_attention",
+      "sliding_attention",
+      "sliding_attention",
+      "sliding_attention",
+      "sliding_attention",
+      "sliding_attention",
+      "full_attention",
+      "sliding_attention",
+      "sliding_attention",
+      "sliding_attention",
+      "sliding_attention",
+      "sliding_attention",
+      "full_attention",
+      "sliding_attention",
+      "sliding_attention",
+      "sliding_attention",
+      "sliding_attention",
+      "sliding_attention",
+      "full_attention",
+      "sliding_attention",
+      "sliding_attention",
+      "sliding_attention",
+      "sliding_attention",
+      "sliding_attention",
+      "full_attention"
+    ],
+    "max_position_embeddings": 262144,
+    "model_type": "gemma4_text",
+    "moe_intermediate_size": 704,
+    "num_attention_heads": 16,
+    "num_experts": 128,
+    "num_hidden_layers": 30,
+    "num_key_value_heads": 8,
+    "num_kv_shared_layers": 0,
+    "pad_token_id": 0,
+    "per_layer_config": {
+      "05": {
+        "head_dim": 512,
+        "num_key_value_heads": 2
+      },
+      "11": {
+        "head_dim": 512,
+        "num_key_value_heads": 2
+      },
+      "17": {
+        "head_dim": 512,
+        "num_key_value_heads": 2
+      },
+      "23": {
+        "head_dim": 512,
+        "num_key_value_heads": 2
+      },
+      "29": {
+        "head_dim": 512,
+        "num_key_value_heads": 2
+      }
+    },
+    "rms_norm_eps": 1e-06,
+    "rope_parameters": {
+      "full_attention": {
+        "partial_rotary_factor": 0.25,
+        "rope_theta": 1000000.0,
+        "rope_type": "proportional"
+      },
+      "sliding_attention": {
+        "rope_theta": 10000.0,
+        "rope_type": "default"
+      }
+    },
+    "sliding_window": 1024,
+    "tie_word_embeddings": true,
+    "top_k_experts": 8,
+    "use_bidirectional_attention": "vision",
+    "use_cache": true,
+    "use_double_wide_mlp": false,
+    "vocab_size": 262144,
+    "vocab_size_per_layer_input": 262144
+  },
+  "tie_word_embeddings": true,
+  "transformers_version": "5.24.1",
+  "video_token_id": 258884,
+  "vision_config": {
+    "attention_bias": false,
+    "attention_dropout": 0.0,
+    "default_output_length": 280,
+    "dtype": "bfloat16",
+    "global_head_dim": 72,
+    "head_dim": 72,
+    "hidden_activation": "gelu_pytorch_tanh",
+    "hidden_size": 1152,
+    "initializer_range": 0.02,
+    "intermediate_size": 4304,
+    "max_position_embeddings": 131072,
+    "model_type": "gemma4_vision",
+    "num_attention_heads": 16,
+    "num_hidden_layers": 27,
+    "num_key_value_heads": 16,
+    "patch_size": 16,
+    "pooling_kernel_size": 3,
+    "position_embedding_size": 10240,
+    "rms_norm_eps": 1e-06,
+    "rope_parameters": {
+      "rope_theta": 100.0,
+      "rope_type": "axial"
+    },
+    "standardize": true,
+    "use_clipped_linears": false
+  },
+  "vision_soft_tokens_per_image": 280
+}
+
+12/05/2026 03:03:10 - INFO - halo.data.pipeline.coordinated_map - [loading dataset /opt/bench/data/train_mix_hard/halo_train.jsonl] Main (rank 0)...
+12/05/2026 03:03:10 - INFO - halo.data.sources.loading - Loading dataset from local file: /opt/bench/data/train_mix_hard/halo_train.jsonl
+[rank0]: Traceback (most recent call last):
+[rank0]:   File "/workspace/halo/runtime/consensus.py", line 144, in _raise_joined_failure
+[rank0]:     join(f"{type(failure).__name__}: {failure}")
+[rank0]:   File "/workspace/halo/runtime/consensus.py", line 387, in <lambda>
+[rank0]:     _raise_joined_failure(failure, lambda reason: store_reject_across_ranks(tag, reason, what))
+[rank0]:                                                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[rank0]:   File "/workspace/halo/runtime/consensus.py", line 370, in store_reject_across_ranks
+[rank0]:     raise exc_type(local_reason)
+[rank0]: RuntimeError: FileNotFoundError: Could not load dataset from local path '/opt/bench/data/train_mix_hard/halo_train.jsonl'. A path ending in .jsonl/.json/.parquet/.arrow/.csv is read as a data file; anything else must be a directory written by ``save_to_disk``. Error: [Errno 30] Read-only file system: '/__modal/volumes/vo-NYMW90aHIGtnUU39G2uRUv/datasets/_root_.cache_huggingface_datasets_json_default-32d48b4716feed9e_0.0.0_915409a0dcfcf3c0e0e2b1d1e761f7eaf823c9e638ed16d3c75e0a940a971aa3.lock'
+
+[rank0]: The above exception was the direct cause of the following exception:
+
+[rank0]: Traceback (most recent call last):
+[rank0]:   File "/opt/bench/train/train_pixelfix.py", line 12, in <module>
+[rank0]:     with_distributed_teardown(main)()
+[rank0]:   File "/workspace/halo/entrypoints/script.py", line 331, in wrapper
+[rank0]:     result = main_fn(*args, **kwargs)
+[rank0]:              ^^^^^^^^^^^^^^^^^^^^^^^^
+[rank0]:   File "/workspace/scripts/training/grpo/environmental.py", line 421, in main
+[rank0]:     ds, dataset_presharded = load_script_datasets(
+[rank0]:                              ^^^^^^^^^^^^^^^^^^^^^
+[rank0]:   File "/workspace/halo/entrypoints/data_setup.py", line 101, in load_script_datasets
+[rank0]:     ds = loader(
+[rank0]:          ^^^^^^^
+[rank0]:   File "/workspace/halo/data/sources/loading.py", line 369, in load_datasets
+[rank0]:     loaded = [_load_dataset_from_path(entry, test_size, placeholder_test=False) for entry in path]
+[rank0]:               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[rank0]:   File "/workspace/halo/data/sources/loading.py", line 280, in _load_dataset_from_path
+[rank0]:     return _load_replicated(path, test_size, placeholder_test=placeholder_test), False
+[rank0]:            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[rank0]:   File "/workspace/halo/data/sources/loading.py", line 227, in _load_replicated
+[rank0]:     dataset = run_load_rank_first(load, operation_name)
+[rank0]:               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[rank0]:   File "/workspace/halo/data/pipeline/coordinated_map.py", line 289, in run_load_rank_first
+[rank0]:     _reject_operation_failure(failure, operation_name)
+[rank0]:   File "/workspace/halo/data/pipeline/coordinated_map.py", line 277, in _reject_operation_failure
+[rank0]:     store_join_recorded_failure("dataset_op", failure, f"Dataset operation {operation_name!r}")
+[rank0]:   File "/workspace/halo/runtime/consensus.py", line 387, in store_join_recorded_failure
+[rank0]:     _raise_joined_failure(failure, lambda reason: store_reject_across_ranks(tag, reason, what))
+[rank0]:   File "/workspace/halo/runtime/consensus.py", line 146, in _raise_joined_failure
+[rank0]:     raise failure from uniform
+[rank0]:   File "/workspace/halo/data/pipeline/coordinated_map.py", line 267, in _run_or_record
+[rank0]:     result = work()
+[rank0]:              ^^^^^^
+[rank0]:   File "/workspace/halo/data/sources/loading.py", line 215, in load
+[rank0]:     return _load_whole_dataset(path, test_size, placeholder_test=placeholder_test)
+[rank0]:            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[rank0]:   File "/workspace/halo/data/sources/loading.py", line 155, in _load_whole_dataset
+[rank0]:     dataset = load_dataset_from_source(path)
+[rank0]:               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[rank0]:   File "/workspace/halo/data/sources/loading.py", line 97, in load_dataset_from_source
+[rank0]:     raise FileNotFoundError(
+[rank0]: FileNotFoundError: Could not load dataset from local path '/opt/bench/data/train_mix_hard/halo_train.jsonl'. A path ending in .jsonl/.json/.parquet/.arrow/.csv is read as a data file; anything else must be a directory written by ``save_to_disk``. Error: [Errno 30] Read-only file system: '/__modal/volumes/vo-NYMW90aHIGtnUU39G2uRUv/datasets/_root_.cache_huggingface_datasets_json_default-32d48b4716feed9e_0.0.0_915409a0dcfcf3c0e0e2b1d1e761f7eaf823c9e638ed16d3c75e0a940a971aa3.lock'
+[rank0]:[W1205 03:03:11.166879867 ProcessGroupNCCL.cpp:1575] Warning: WARNING: destroy_process_group() was not called before program exit, which can leak resources. For more info, please see https://pytorch.org/docs/stable/distributed.html#shutdown (function operator())
+E1205 03:03:12.990000 806 torch/distributed/elastic/multiprocessing/api.py:986] failed (exitcode: 1) local_rank: 0 (pid: 824) of binary: /usr/bin/python3
+Traceback (most recent call last):
+  File "/usr/local/bin/torchrun", line 6, in <module>
+    sys.exit(main())
+             ^^^^^^
+  File "/usr/local/lib/python3.12/dist-packages/torch/distributed/elastic/multiprocessing/errors/__init__.py", line 362, in wrapper
+    return f(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/dist-packages/torch/distributed/run.py", line 990, in main
+    run(args)
+  File "/usr/local/lib/python3.12/dist-packages/torch/distributed/run.py", line 981, in run
+    elastic_launch(
+  File "/usr/local/lib/python3.12/dist-packages/torch/distributed/launcher/api.py", line 170, in __call__
+    return launch_agent(self._config, self._entrypoint, list(args))
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/dist-packages/torch/distributed/launcher/api.py", line 317, in launch_agent
+    raise ChildFailedError(
+torch.distributed.elastic.multiprocessing.errors.ChildFailedError: 
+============================================================
+/opt/bench/train/train_pixelfix.py FAILED
+------------------------------------------------------------
+Failures:
+  <NO_OTHER_FAILURES>
+------------------------------------------------------------
+Root Cause (first observed failure):
+[0]:
+  time      : 2026-12-05_03:03:12
+  host      : localhost
+  rank      : 0 (local_rank: 0)
+  exitcode  : 1 (pid: 824)
+  error_file: <N/A>
+  traceback : To enable traceback see: https://pytorch.org/docs/stable/elastic/errors.html
+============================================================

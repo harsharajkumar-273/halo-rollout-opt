@@ -6,3 +6,4 @@ __pycache__/
 .DS_Store
 results/*/vllm.log
 findings/halo_src/
+data/train_mix_hard/
