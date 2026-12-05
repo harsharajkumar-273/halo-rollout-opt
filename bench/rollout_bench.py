@@ -43,6 +43,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
+from pixelfix.browser_setup import ensure_browser  # noqa: E402
 from pixelfix.halo_env import PixelFixEnvironment  # noqa: E402
 from pixelfix.protocol import apply_action, parse_tool_call, system_prompt, task_prompt  # noqa: E402
 from pixelfix.render_server import make_renderer  # noqa: E402
@@ -332,6 +333,7 @@ def main():
     a = ap.parse_args()
     if a.resummarize:
         return resummarize(Path(a.out))
+    ensure_browser()  # PIXELFIX_INSTALL_BROWSER=1: Playwright + Chromium on the public Halo image
     engine = Engine(os.environ["EVAL_BASE_URL"], os.environ.get("EVAL_MODEL", "pixelfix"), os.environ.get("EVAL_API_KEY", "none"))
     print(f"reasoning end token id: {engine.reasoning_end_id}", flush=True)
     tasks = read_jsonl(Path(a.tasks))

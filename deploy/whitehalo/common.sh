@@ -3,7 +3,7 @@
 set -euo pipefail
 ROOT=$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)          # this checkout
 VLLM_IMAGE=public.ecr.aws/whitecircle/halo:vllm-0.32.0-1.3.0
-TRAINER_IMAGE=rollout-opt-trainer:1.3.0
+TRAINER_IMAGE=public.ecr.aws/whitecircle/halo:hopper-1.3.0  # public image; the browser installs at startup
 MODEL=google/gemma-4-26B-A4B-it
 SCRATCH=${HALO_SCRATCH:-$HOME/halo-scratch}                      # HF cache + temp; needs ~200 GB
 WHITEHALO=${WHITEHALO:-whitehalo}

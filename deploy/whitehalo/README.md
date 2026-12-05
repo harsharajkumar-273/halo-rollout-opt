@@ -1,6 +1,6 @@
 # Rerunning with whitehalo 1.3.0
 
-This is the judges' rerun recipe. It runs in Halo's published 1.3.0 images and does not modify Halo. Our own runs used Modal (`deploy/modal_bench.py`, `deploy/modal_train.py`) with the same images, flags, chat template and configs. This recipe runs the same steps as plain Docker containers on one host, with `whitehalo launch` for training. It is adapted from the PixelFix project's whitehalo recipe.
+This is the judges' rerun recipe. It runs on Halo's **public** 1.3.0 images (`halo:hopper-1.3.0` and `halo:vllm-0.32.0-1.3.0`), with nothing rebuilt and Halo unmodified. The PixelFix environment needs a browser, which is installed when the job starts: with `PIXELFIX_INSTALL_BROWSER=1`, `pixelfix/browser_setup.py` installs Playwright 1.65.0 and Chromium, which takes about 2–3 minutes. For training this runs before Ray starts, under a file lock. Our own runs used Modal (`deploy/modal_bench.py`, `deploy/modal_train.py`) with the same images, flags, chat template and configs. This recipe runs the same steps as plain Docker containers on one host, with `whitehalo launch` for training. It is adapted from the PixelFix project's whitehalo recipe.
 
 ## Needs
 
@@ -41,7 +41,7 @@ Results go to `results/whitehalo-<time>/`. To get the tables:
 python bench/report.py results/whitehalo-<time>
 ```
 
-Container 1 is Halo's vLLM 0.32 server on GPU 0, using the Gemma 4 recipe flags, `--reasoning-parser gemma4` and the training template in `deploy/templates/`, which is an unmodified copy of Halo's `gemma4-reasoning-effort.jinja`. Container 2 runs the harness in the trainer image, which adds Chromium to `halo:hopper-1.3.0` so episodes can be rendered and graded.
+Container 1 is Halo's vLLM 0.32 server on GPU 0, using the Gemma 4 recipe flags, `--reasoning-parser gemma4` and the training template in `deploy/templates/`, which is an unmodified copy of Halo's `gemma4-reasoning-effort.jinja`. Container 2 runs the harness in the public `halo:hopper-1.3.0` image, installs the browser at startup, then renders and grades episodes.
 
 ## Matched training comparison (2 GPUs per run)
 
@@ -60,6 +60,10 @@ Each run does 10 GRPO steps. On 2× H200, ours took about 105 min (baseline) and
 ```bash
 python bench/compare_training.py results/train-<baseline run> results/train-<low_cap1536 run>
 ```
+
+## Setup time
+
+After `whitehalo setup --with-vllm`, which pulls the two public images, there is no build step. The first run downloads the Gemma 4 weights (about 50 GB) into `HALO_SCRATCH/hf`. The browser install runs inside each job. The training scripts also fetch the 137 MB training mix if it is missing.
 
 ## Check without a GPU
 
