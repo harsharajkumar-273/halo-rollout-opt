@@ -136,7 +136,22 @@ Our own `train_low_cap1536` adapter is only 10 steps in and was evaluated in a s
 
 ## Reproduce
 
-One command (needs Modal, Halo's public images, and Gemma 4 weights in a Modal volume):
+### With whitehalo 1.3.0 (recommended for judges)
+
+The recipe and its notes are in [deploy/whitehalo/](deploy/whitehalo/README.md). It uses only Halo's published images and Docker on one host:
+
+```bash
+HF_TOKEN=... deploy/whitehalo/bench.sh                                    # rollout benchmark, 1 GPU, ~65 min
+HF_TOKEN=... deploy/whitehalo/train.sh configs/train_baseline.yaml        # matched training, 2 GPUs, ~105 min
+HF_TOKEN=... deploy/whitehalo/train.sh configs/train_low_cap1536.yaml     # 2 GPUs, ~70 min
+DRY_RUN=1 HF_TOKEN=x deploy/whitehalo/train.sh configs/train_low_cap1536.yaml   # print the plan, no GPU
+```
+
+The dry runs pass with whitehalo 1.3.0. The scripts have not yet run on real GPUs through whitehalo, and two training settings are inferred from our Modal runs (see that README).
+
+### With Modal (how our numbers were produced)
+
+This needs Modal, Halo's public images, and the Gemma 4 weights in a Modal volume:
 
 ```bash
 modal run deploy/modal_bench.py::bench                       # all five arms, 2 rounds × 32 episodes, ~65 min on 1×H200
@@ -163,6 +178,7 @@ EVAL_BASE_URL=http://127.0.0.1:8766/v1 EVAL_MODEL=mock python bench/rollout_benc
 
 - `bench/rollout_bench.py`: the benchmark (arms, Halo-faithful request and turn recovery, metrics).
 - `bench/report.py`: results tables and paired CIs.
+- `deploy/whitehalo/`: the whitehalo 1.3.0 rerun recipe (benchmark and training), with `deploy/templates/` holding Halo's Gemma template for the rollout server.
 - `deploy/modal_bench.py`: the one-container Modal launcher (Halo trainer image plus Halo's vLLM packages plus Chromium).
 - `deploy/modal_train.py`, `configs/`, `train/`: the matched GRPO comparison (training data: PixelFix's `train_mix_hard`, not in git; see the PixelFix repo).
 - `bench/compare_training.py`: per-step comparison from Halo's train logs.

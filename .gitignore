@@ -7,3 +7,4 @@ __pycache__/
 results/*/vllm.log
 findings/halo_src/
 data/train_mix_hard/
+checkpoints/
