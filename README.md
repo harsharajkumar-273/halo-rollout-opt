@@ -1,12 +1,12 @@
 # Halo rollouts that think less and finish more: removing wasted reasoning in Gemma 4 env-GRPO
 
 **Halo competition, optimization track (Gemma 4 26B-A4B): "make Halo faster and leaner".**
-One config change, with no code change to Halo, gives:
+One config key, with no code change to Halo, is the fix: **`rollout_max_answer_tokens: 2560`**, which sends vLLM `thinking_token_budget=1536`. It gives:
 
-- **+38 held-out points on hard multi-bug pages at inference**: 25.8% → 64.1%, paired 95% CI [+25.8, +50.0]. That beats 25 steps of browser-verified GRPO.
-- **35% shorter GRPO steps in real training**: 1.53× episodes per GPU-hour, truncation 32% → 8%.
+- **Roughly doubles held-out success on hard multi-bug pages at inference**: base model 25.8% → 48–64% across four repeated runs (+38 points in the paired first run, 95% CI [+26, +50]). The base model with the cap beats PixelFix's 25-step browser-verified GRPO policy run without it.
+- **35% shorter GRPO steps in real training**: 1.53× episodes per GPU-hour, truncation 32% → 8%. This was measured together with `reasoning_effort: low`.
 
-The cap is engine-enforced and set in Halo's own config keys.
+The cap is engine-enforced. Controls show it is the active ingredient; the `reasoning_effort: low` prompt line is optional.
 
 ## The problem
 
@@ -58,8 +58,9 @@ The full table, with the reasoning-length distribution and turn breakdown, is in
 ### Reading the results
 
 - **The cap removes the empty-reply failure completely** (cut-in-reasoning 24% → 0%). vLLM forces `<channel|>` at the budget and the model answers in the room that is left. The cap is a hard engine guarantee: no capped turn reasoned past its budget beyond the forced close.
-- **The effort line alone helps quality but not speed.** The prompt shortens the median thought (1643 → 1202 tokens), but the tail still hits 4096. Round time is set by the slowest episode, so it barely moves.
-- **The two together are the best trade-off.** The prompt shortens typical thoughts, which cuts tokens; the cap removes the tail, which cuts wall-clock. Truncation falls from 50% to 11%, and successful episodes per GPU-hour go from 93 to 282 (3.0×).
+- **The cap is what matters for quality.** In this benchmark `cap1536` and `low_cap1536` reach the same success (69% each). The held-out controls below agree: default effort with the cap does as well as low effort with the cap, while low effort without the cap stays well below either.
+- **The effort line alone does not fix the turn budget.** The prompt shortens the median thought (1643 → 1202 tokens), but the tail still hits 4096 and 14% of turns are still cut while thinking. Round time is set by the slowest episode, so it barely moves.
+- **Adding the effort line on top of the cap buys speed, not quality.** The prompt shortens typical thoughts and the cap removes the tail: round time 350 s → 281 s and truncation 20% → 11% compared with the cap alone, at the same success. Use it where rollout throughput matters. Our training comparison ran with both.
 - **Turning thinking off is fastest but changes the policy's behaviour.** 18% of turns become malformed tool calls, and success gains are not significant. It is the right choice only if the environment or format reward is built for a non-thinking policy. Our recommended default keeps thinking on, capped.
 - **What is left.** About 8% of turns are still cut *in the answer*: a whole-stylesheet `write_file` that does not fit 2560 tokens. The next arm to test is `cap3072_t6144` (6144 per turn, cap 3072 + 3072 answer room), already defined in the harness.
 
@@ -70,7 +71,7 @@ rollout_max_tokens: 4096
 rollout_max_answer_tokens: 2560          # vLLM thinking_token_budget = 1536; needs --reasoning-parser gemma4
 rollout_reasoning_end_token: "<channel|>"
 environment_kwargs:
-  reasoning_effort: low
+  reasoning_effort: low                  # optional: ~20% faster rollouts in our benchmark, no quality gain
 ```
 
 ## In training: matched 10-step GRPO runs (2×H200 each)
@@ -97,24 +98,41 @@ Two runs on PixelFix's actual training path: Halo trainer on GPU 0, Halo's vLLM 
 
 ## Held-out evaluation (run in the PixelFix project)
 
-The PixelFix project evaluated the same setting on its held-out sets. It served the model merged in bf16 on vLLM 0.32, with `--reasoning-parser gemma4`, the training chat template, temperature 0, 10 turns, 8 renders and 4096 tokens per turn. "Low effort" means `{"reasoning_effort": "low", "thinking_token_budget": 1536}`, the request fields our `low_cap1536` arm sends. CIs are a template bootstrap, paired by task. The data is in the private HF dataset `hrajkum/pixelfix-data` under `results/eval_gemma4/`, with the comparison script `pixelfix/scripts/compare_evals.py`. These numbers are relayed from that project and not recomputed here.
+The PixelFix project evaluated the setting on its held-out sets. It served the model merged in bf16 on vLLM 0.32 (Modal, then HF Jobs with the same image and template), with `--reasoning-parser gemma4`, the training chat template, temperature 0, 10 turns, 8 renders and 4096 tokens per turn. CIs are a template bootstrap, paired by task (and over runs where repeated). Data: private HF dataset `hrajkum/pixelfix-data`, `results/eval_gemma4/` and `results/eval_gemma4_hf/` (`hf_controls.txt`, `hf_repeats.txt`), comparison script `pixelfix/scripts/compare_evals.py`. These numbers are relayed from that project and not recomputed here.
 
-| held-out set (base model) | default | low effort + cap 1536 | paired diff [95% CI] | wasted turns (empty or cut) |
+**Evaluation noise is large; read single-run differences of under ~7 points as noise.** Identical configs rerun at temperature 0 differ by up to 12 points on big pages: low effort + cap scored 48.4%, 57.0% and 60.9% on HF Jobs and 64.1% on Modal. 35% of big-page tasks flip between two runs.
+
+**The headline gain (base model, first runs):**
+
+| held-out set | default | low effort + cap 1536 | paired diff [95% CI] | wasted turns (empty or cut) |
 |---|---|---|---|---|
-| big multi-bug pages (128 tasks) | 25.8% | **64.1%** | **+38.3 [+25.8, +50.0]** | 35.7% → 8.1% |
-| real-world MDN pages (203) | 50.7% | **69.5%** | **+18.7 [+12.6, +24.6]** | 16.6% → 3.1% |
-| single-bug pages (165) | 88.5% | **95.8%** | **+7.3 [+1.7, +13.5]** | – |
+| big multi-bug pages (128 tasks) | 25.8% | 64.1% (48–64% over 4 repeats) | +38.3 [+25.8, +50.0] | 35.7% → 8.1% |
+| real-world MDN pages (203) | 50.7% | 69.5% | +18.7 [+12.6, +24.6] | 16.6% → 3.1% |
+| single-bug pages (165) | 88.5% | 95.8% | +7.3 [+1.7, +13.5] | – |
 
-On big pages the submit rate goes from 27% to 77%. The fix works on the larger held-out sets too, not just on our 32-task benchmark set.
+The gain is far larger than the run-to-run noise. On big pages the submit rate goes from 27% to 77%.
 
-**Against RL.** The base model with the fix beats the best default-setting RL policy (PixelFix's fixed-reward GRPO at step 25): +34.4 on big pages [+23.4, +45.3], +11.8 on real-world pages [+3.9, +20.0], and +0.6 on single-bug pages, which is not significant. **A free inference setting outperforms 25 steps of browser-verified RL.**
+**Controls: the thinking cap is the active ingredient** (big pages, held-out success):
 
-**Does RL add anything on top of the fix? Not yet.** Measured against the base model with the fix, with no difference significant:
+| setting | success | note |
+|---|---|---|
+| default effort, no cap (the baseline) | 25.8% | |
+| low effort, no cap | 39.8% | still 19.7% empty turns |
+| default effort, reply budget doubled to 8192, no cap | 51.6% | twice the tokens |
+| low effort + cap 1536 | 57.0% | |
+| **default effort + cap 1536** | **61.7%** | |
 
-- **Our `train_low_cap1536` adapter (step 10), at the same setting:** −5.5 on big pages [−12.5, +1.6], −3.4 on real-world, +1.2 on single-bug.
-- **PixelFix's step-25 adapters, big pages only:** fixed reward 64.8% (+0.8), sampled reward 60.9% (−3.1).
+Default and low effort with the cap are within noise of each other. Giving the turn more room without a cap recovers less, at twice the cost. The cap fixes the problem; the effort prompt does not.
 
-So we do **not** claim that training with the fix improves held-out success. The training claim is limited to speed and rollout quality: 35% faster steps and truncation from 32% to 8%.
+**Against RL.** The base model with the setting beats the best default-setting RL policy (PixelFix's fixed-reward GRPO at step 25, run without the cap) by +34.4 on big pages [+23.4, +45.3] and +11.8 on real-world pages [+3.9, +20.0], in single runs. **Most of what 25 steps of browser-verified RL bought was recovering from wasted turns, which one config key also does.**
+
+**RL on top of the cap: most of the RL advantage disappears, but a consistent 3–5 points remains.** Step-25 fixed-reward adapter against the base model, both with the cap, 3 runs each, CIs resampling templates and runs:
+
+| | big pages | real-world | single-bug |
+|---|---|---|---|
+| RL − base, both capped | +4.4 [−5.2, +14.3] | +4.8 [−1.3, +10.7] | +3.2 [+1.0, +5.7] |
+
+Our own `train_low_cap1536` adapter is only 10 steps in and was evaluated in a single run; its differences from the capped base model (big −5.5, real-world −3.4, single +1.2) are within evaluation noise.
 
 ## Reproduce
 
@@ -157,7 +175,9 @@ EVAL_BASE_URL=http://127.0.0.1:8766/v1 EVAL_MODEL=mock python bench/rollout_benc
 
 - **Small sample.** 32 tasks × 2 samples per arm from a single run, so the confidence intervals are wide. Each of the three thinking-on interventions beats the baseline in both rounds, on wasted turns and on success; think_off does not (round 2: 50% against the baseline's 56%). Baseline success varies a lot between rounds (31% and 56%).
 - **One environment.** Only PixelFix was measured; other environments have different answer lengths. The answer room must fit the longest legitimate tool call.
-- **Short training check.** The training check is 10 steps per arm. The held-out evaluation, run in the PixelFix project, finds the trained adapter no better than the base model with the same setting (no significant difference). RL on top of the fix has not yet been shown to help.
+- **Short training check.** Our training check is 10 steps per arm; its adapter's held-out differences from the capped base model are within evaluation noise. Whether training *with* the cap improves on PixelFix's 3–5 point RL gain has not been measured.
+- **Noisy evaluation.** Held-out success at temperature 0 varies by up to 12 points between identical runs (see above). Only the large effects (the setting's gain on big pages, +23 to +38 over repeats, and the speed and truncation results) are clearly beyond that noise.
+- **Effort and cap trained together.** The training comparison ran `reasoning_effort: low` together with the cap, so its speed gain is for the pair. The rollout benchmark puts about 70% of the round-time cut on the cap alone (542 → 350 s, against 281 s with both).
 - **Two evaluation setups.** The benchmark samples at the training temperature (1.0, 12 turns) to measure rollouts as training sees them. The held-out evaluation uses temperature 0 and 10 turns. The absolute success rates are therefore not comparable between the two tables; the direction is the same.
 - **Timing is approximate.** Round wall-clock on a dedicated inference GPU stands in for a step's rollout phase. In training, the same GPU also receives weight syncs.
 
