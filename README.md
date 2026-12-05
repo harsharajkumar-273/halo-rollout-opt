@@ -1,7 +1,12 @@
 # Halo rollouts that think less and finish more: removing wasted reasoning in Gemma 4 env-GRPO
 
 **Halo competition, optimization track (Gemma 4 26B-A4B): "make Halo faster and leaner".**
-One config change gives 1.9× more episodes per GPU-hour in a fixed rollout benchmark (3× more successful ones) and **35% shorter GRPO steps in real training** (1.53× episodes per GPU-hour, truncation 32% → 8%), with no code change to Halo. It is engine-enforced, with the cap set in Halo's own config keys. Episode quality goes up, not down.
+One config change, with no code change to Halo, gives:
+
+- **+38 held-out points on hard multi-bug pages at inference**: 25.8% → 64.1%, paired 95% CI [+25.8, +50.0]. That beats 25 steps of browser-verified GRPO.
+- **35% shorter GRPO steps in real training**: 1.53× episodes per GPU-hour, truncation 32% → 8%.
+
+The cap is engine-enforced and set in Halo's own config keys.
 
 ## The problem
 
@@ -88,7 +93,28 @@ Two runs on PixelFix's actual training path: Halo trainer on GPU 0, Halo's vLLM 
 
 **Halo cannot see this waste in a text-protocol environment.** Halo's own waste counters (`episode/length_cutoff_turns`, `episode/empty_turns`) read **0 in every step of the baseline**, while 32% of its episodes truncated. PixelFix reads actions from the turn text, so a cut or empty turn reaches the environment as an ordinary turn with no valid tool call. It costs a turn but never enters Halo's turn-recovery accounting. The only symptom Halo surfaces is `truncation_rate`, and the alarm text points at `max_turns` and the token budgets without saying which one binds. The benchmark here breaks a turn down by `finish_reason` and reasoning length, so it shows the cause directly.
 
-**What these 10 steps do not show:** whether the final policy is better. Ten steps is too short for learning to show, and we did not run a held-out evaluation of the two adapters, to save budget. The reward gap here comes from better rollouts, not yet from better weights. The obvious next measurement is the same comparison over the full 60-step schedule plus PixelFix's held-out evaluation.
+**What these 10 steps do not show:** a better final policy. The held-out evaluation below finds no significant difference between the low_cap1536-trained adapter and the base model under the same setting. The training gain is speed and cleaner rollouts, not yet better weights.
+
+## Held-out evaluation (run in the PixelFix project)
+
+The PixelFix project evaluated the same setting on its held-out sets. It served the model merged in bf16 on vLLM 0.32, with `--reasoning-parser gemma4`, the training chat template, temperature 0, 10 turns, 8 renders and 4096 tokens per turn. "Low effort" means `{"reasoning_effort": "low", "thinking_token_budget": 1536}`, the request fields our `low_cap1536` arm sends. CIs are a template bootstrap, paired by task. The data is in the private HF dataset `hrajkum/pixelfix-data` under `results/eval_gemma4/`, with the comparison script `pixelfix/scripts/compare_evals.py`. These numbers are relayed from that project and not recomputed here.
+
+| held-out set (base model) | default | low effort + cap 1536 | paired diff [95% CI] | wasted turns (empty or cut) |
+|---|---|---|---|---|
+| big multi-bug pages (128 tasks) | 25.8% | **64.1%** | **+38.3 [+25.8, +50.0]** | 35.7% → 8.1% |
+| real-world MDN pages (203) | 50.7% | **69.5%** | **+18.7 [+12.6, +24.6]** | 16.6% → 3.1% |
+| single-bug pages (165) | 88.5% | **95.8%** | **+7.3 [+1.7, +13.5]** | – |
+
+On big pages the submit rate goes from 27% to 77%. The fix works on the larger held-out sets too, not just on our 32-task benchmark set.
+
+**Against RL.** The base model with the fix beats the best default-setting RL policy (PixelFix's fixed-reward GRPO at step 25): +34.4 on big pages [+23.4, +45.3], +11.8 on real-world pages [+3.9, +20.0], and +0.6 on single-bug pages, which is not significant. **A free inference setting outperforms 25 steps of browser-verified RL.**
+
+**Does RL add anything on top of the fix? Not yet.** Measured against the base model with the fix, with no difference significant:
+
+- **Our `train_low_cap1536` adapter (step 10), at the same setting:** −5.5 on big pages [−12.5, +1.6], −3.4 on real-world, +1.2 on single-bug.
+- **PixelFix's step-25 adapters, big pages only:** fixed reward 64.8% (+0.8), sampled reward 60.9% (−3.1).
+
+So we do **not** claim that training with the fix improves held-out success. The training claim is limited to speed and rollout quality: 35% faster steps and truncation from 32% to 8%.
 
 ## Reproduce
 
@@ -131,7 +157,8 @@ EVAL_BASE_URL=http://127.0.0.1:8766/v1 EVAL_MODEL=mock python bench/rollout_benc
 
 - **Small sample.** 32 tasks × 2 samples per arm from a single run, so the confidence intervals are wide. Each of the three thinking-on interventions beats the baseline in both rounds, on wasted turns and on success; think_off does not (round 2: 50% against the baseline's 56%). Baseline success varies a lot between rounds (31% and 56%).
 - **One environment.** Only PixelFix was measured; other environments have different answer lengths. The answer room must fit the longest legitimate tool call.
-- **Short training check.** The training check is 10 steps per arm with no held-out evaluation of the trained adapters; see the training section.
+- **Short training check.** The training check is 10 steps per arm. The held-out evaluation, run in the PixelFix project, finds the trained adapter no better than the base model with the same setting (no significant difference). RL on top of the fix has not yet been shown to help.
+- **Two evaluation setups.** The benchmark samples at the training temperature (1.0, 12 turns) to measure rollouts as training sees them. The held-out evaluation uses temperature 0 and 10 turns. The absolute success rates are therefore not comparable between the two tables; the direction is the same.
 - **Timing is approximate.** Round wall-clock on a dedicated inference GPU stands in for a step's rollout phase. In training, the same GPU also receives weight syncs.
 
 ## Compute used
