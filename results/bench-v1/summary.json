@@ -1,0 +1,302 @@
+{
+  "cap_preflight": {
+    "ok": true,
+    "reasoning_tokens": 33,
+    "budget": 32,
+    "content": "To determine whether 1001 is prime, we can follow these steps:\n\n1.  **Understand the definition of a prime number**: A prime number is a natural number greater than 1 that has no positive divisors oth"
+  },
+  "tasks_file": "/opt/bench/data/tasks_pilot32.jsonl",
+  "n_tasks": 32,
+  "rounds": 2,
+  "max_turns": 12,
+  "temperature": 1.0,
+  "top_p": 1.0,
+  "n_gpus": 1,
+  "arms": {
+    "baseline": {
+      "episodes": 64,
+      "errors": 0,
+      "turns": 677,
+      "turns_per_episode": 10.578125,
+      "turn_kinds": {
+        "useful": 454,
+        "invalid": 7,
+        "cut_reasoning": 165,
+        "cut_answer": 51,
+        "empty": 0
+      },
+      "wasted_turn_rate": 0.3190546528803545,
+      "cut_reasoning_rate": 0.24372230428360414,
+      "cut_answer_rate": 0.07533234859675036,
+      "empty_rate": 0.0,
+      "invalid_rate": 0.0103397341211226,
+      "completion_tokens": 1503634,
+      "completion_tokens_per_episode": 23494.28125,
+      "completion_tokens_per_useful_action": 3311.9691629955946,
+      "wasted_tokens_share": 0.5883985065514613,
+      "reasoning_tokens_per_turn": 1975.1713441654358,
+      "reasoning_over_cap_turns": null,
+      "reasoning_share": 0.8893061742418701,
+      "reasoning_tokens_p50_p90_max": [
+        1643,
+        4096,
+        4096
+      ],
+      "submitted_rate": 0.5,
+      "truncation_rate": 0.5,
+      "train_success": 0.46875,
+      "heldout_success": 0.4375,
+      "train_reward": 0.49102188215102976,
+      "round_wall_s": [
+        566.2689015865326,
+        517.7297863960266
+      ],
+      "round_wall_s_median": 541.9993439912796,
+      "episode_wall_s_p50_max": [
+        337.8284910917282,
+        563.5511500835419
+      ],
+      "episodes_per_gpu_hour": 212.54638271638476,
+      "useful_actions_per_gpu_hour": 1507.7509023943544,
+      "successes_per_gpu_hour": 92.98904243841834,
+      "config": {
+        "name": "baseline",
+        "rollout_max_tokens": 4096,
+        "rollout_max_answer_tokens": null,
+        "reasoning_effort": null,
+        "rollout_thinking": true,
+        "note": "PixelFix's Halo config as trained: 4096/turn, thinking on, no cap, no effort level",
+        "thinking_token_budget": null,
+        "halo_yaml": "rollout_max_tokens: 4096"
+      }
+    },
+    "effort_low": {
+      "episodes": 64,
+      "errors": 0,
+      "turns": 653,
+      "turns_per_episode": 10.203125,
+      "turn_kinds": {
+        "useful": 500,
+        "invalid": 5,
+        "cut_reasoning": 93,
+        "cut_answer": 53,
+        "empty": 2
+      },
+      "wasted_turn_rate": 0.22664624808575803,
+      "cut_reasoning_rate": 0.14241960183767227,
+      "cut_answer_rate": 0.08116385911179173,
+      "empty_rate": 0.0030627871362940277,
+      "invalid_rate": 0.007656967840735069,
+      "completion_tokens": 1255061,
+      "completion_tokens_per_episode": 19610.328125,
+      "completion_tokens_per_useful_action": 2510.122,
+      "wasted_tokens_share": 0.4825048344263745,
+      "reasoning_tokens_per_turn": 1657.2006125574273,
+      "reasoning_over_cap_turns": null,
+      "reasoning_share": 0.8622306007437088,
+      "reasoning_tokens_p50_p90_max": [
+        1202,
+        4096,
+        4096
+      ],
+      "submitted_rate": 0.78125,
+      "truncation_rate": 0.21875,
+      "train_success": 0.78125,
+      "heldout_success": 0.71875,
+      "train_reward": 0.78125,
+      "round_wall_s": [
+        512.9041459560394,
+        502.77120089530945
+      ],
+      "round_wall_s_median": 507.83767342567444,
+      "episode_wall_s_p50_max": [
+        261.6308401823044,
+        512.898583650589
+      ],
+      "episodes_per_gpu_hour": 226.844139433189,
+      "useful_actions_per_gpu_hour": 1772.2198393217893,
+      "successes_per_gpu_hour": 163.0442252176046,
+      "config": {
+        "name": "effort_low",
+        "rollout_max_tokens": 4096,
+        "rollout_max_answer_tokens": null,
+        "reasoning_effort": "low",
+        "rollout_thinking": true,
+        "note": "the template's 'Reasoning effort: low' system line",
+        "thinking_token_budget": null,
+        "halo_yaml": "rollout_max_tokens: 4096\nenvironment_kwargs: {reasoning_effort: low}"
+      }
+    },
+    "cap1536": {
+      "episodes": 64,
+      "errors": 0,
+      "turns": 578,
+      "turns_per_episode": 9.03125,
+      "turn_kinds": {
+        "useful": 492,
+        "invalid": 38,
+        "cut_reasoning": 0,
+        "cut_answer": 47,
+        "empty": 1
+      },
+      "wasted_turn_rate": 0.08304498269896193,
+      "cut_reasoning_rate": 0.0,
+      "cut_answer_rate": 0.08131487889273356,
+      "empty_rate": 0.0017301038062283738,
+      "invalid_rate": 0.0657439446366782,
+      "completion_tokens": 840940,
+      "completion_tokens_per_episode": 13139.6875,
+      "completion_tokens_per_useful_action": 1709.2276422764228,
+      "wasted_tokens_share": 0.2307560586962209,
+      "reasoning_tokens_per_turn": 904.3754325259515,
+      "reasoning_over_cap_turns": 0,
+      "reasoning_share": 0.6216008276452542,
+      "reasoning_tokens_p50_p90_max": [
+        986,
+        1537,
+        1537
+      ],
+      "submitted_rate": 0.796875,
+      "truncation_rate": 0.203125,
+      "train_success": 0.765625,
+      "heldout_success": 0.6875,
+      "train_reward": 0.788374908625731,
+      "round_wall_s": [
+        340.46169114112854,
+        359.5878984928131
+      ],
+      "round_wall_s_median": 350.0247948169708,
+      "episode_wall_s_p50_max": [
+        165.99401545524597,
+        359.5854489803314
+      ],
+      "episodes_per_gpu_hour": 329.1195415463024,
+      "useful_actions_per_gpu_hour": 2530.1064756371998,
+      "successes_per_gpu_hour": 226.2696848130829,
+      "config": {
+        "name": "cap1536",
+        "rollout_max_tokens": 4096,
+        "rollout_max_answer_tokens": 2560,
+        "reasoning_effort": null,
+        "rollout_thinking": true,
+        "note": "engine thinking cap 1536 (vLLM forces <channel|>), 2560 answer room; same 4096 turn total",
+        "thinking_token_budget": 1536,
+        "halo_yaml": "rollout_max_tokens: 4096\nrollout_max_answer_tokens: 2560   # vLLM thinking_token_budget = 1536"
+      }
+    },
+    "low_cap1536": {
+      "episodes": 64,
+      "errors": 0,
+      "turns": 495,
+      "turns_per_episode": 7.734375,
+      "turn_kinds": {
+        "useful": 430,
+        "invalid": 23,
+        "cut_reasoning": 0,
+        "cut_answer": 38,
+        "empty": 4
+      },
+      "wasted_turn_rate": 0.08484848484848485,
+      "cut_reasoning_rate": 0.0,
+      "cut_answer_rate": 0.07676767676767676,
+      "empty_rate": 0.00808080808080808,
+      "invalid_rate": 0.046464646464646465,
+      "completion_tokens": 672834,
+      "completion_tokens_per_episode": 10513.03125,
+      "completion_tokens_per_useful_action": 1564.7302325581395,
+      "wasted_tokens_share": 0.23654720183581684,
+      "reasoning_tokens_per_turn": 820.8686868686868,
+      "reasoning_over_cap_turns": 0,
+      "reasoning_share": 0.6039082448271045,
+      "reasoning_tokens_p50_p90_max": [
+        740,
+        1537,
+        1557
+      ],
+      "submitted_rate": 0.890625,
+      "truncation_rate": 0.109375,
+      "train_success": 0.71875,
+      "heldout_success": 0.6875,
+      "train_reward": 0.8438699471914407,
+      "round_wall_s": [
+        295.0048701763153,
+        266.47083473205566
+      ],
+      "round_wall_s_median": 280.7378524541855,
+      "episode_wall_s_p50_max": [
+        138.36125242710114,
+        295.0024952888489
+      ],
+      "episodes_per_gpu_hour": 410.3472296055975,
+      "useful_actions_per_gpu_hour": 2757.020448912608,
+      "successes_per_gpu_hour": 282.1137203538483,
+      "config": {
+        "name": "low_cap1536",
+        "rollout_max_tokens": 4096,
+        "rollout_max_answer_tokens": 2560,
+        "reasoning_effort": "low",
+        "rollout_thinking": true,
+        "note": "effort_low + cap1536",
+        "thinking_token_budget": 1536,
+        "halo_yaml": "rollout_max_tokens: 4096\nrollout_max_answer_tokens: 2560   # vLLM thinking_token_budget = 1536\nenvironment_kwargs: {reasoning_effort: low}"
+      }
+    },
+    "think_off": {
+      "episodes": 64,
+      "errors": 0,
+      "turns": 658,
+      "turns_per_episode": 10.28125,
+      "turn_kinds": {
+        "useful": 539,
+        "invalid": 118,
+        "cut_reasoning": 0,
+        "cut_answer": 1,
+        "empty": 0
+      },
+      "wasted_turn_rate": 0.001519756838905775,
+      "cut_reasoning_rate": 0.0,
+      "cut_answer_rate": 0.001519756838905775,
+      "empty_rate": 0.0,
+      "invalid_rate": 0.17933130699088146,
+      "completion_tokens": 250648,
+      "completion_tokens_per_episode": 3916.375,
+      "completion_tokens_per_useful_action": 465.02411873840447,
+      "wasted_tokens_share": 0.016341642462736585,
+      "reasoning_tokens_per_turn": 2.0182370820668694,
+      "reasoning_over_cap_turns": null,
+      "reasoning_share": 0.005298266892215377,
+      "reasoning_tokens_p50_p90_max": [
+        0,
+        0,
+        1328
+      ],
+      "submitted_rate": 0.671875,
+      "truncation_rate": 0.328125,
+      "train_success": 0.671875,
+      "heldout_success": 0.578125,
+      "train_reward": 0.671875,
+      "round_wall_s": [
+        136.47541093826294,
+        151.21676421165466
+      ],
+      "round_wall_s_median": 143.8460875749588,
+      "episode_wall_s_p50_max": [
+        39.28016805648804,
+        151.20352625846863
+      ],
+      "episodes_per_gpu_hour": 800.8559839346955,
+      "useful_actions_per_gpu_hour": 6744.708989700013,
+      "successes_per_gpu_hour": 462.9948657122458,
+      "config": {
+        "name": "think_off",
+        "rollout_max_tokens": 4096,
+        "rollout_max_answer_tokens": null,
+        "reasoning_effort": null,
+        "rollout_thinking": false,
+        "note": "rollout_thinking: false (closed thought channel)",
+        "thinking_token_budget": null,
+        "halo_yaml": "rollout_max_tokens: 4096\nrollout_thinking: false"
+      }
+    }
+  }
+}

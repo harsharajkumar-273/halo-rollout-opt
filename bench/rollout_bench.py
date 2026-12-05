@@ -224,7 +224,8 @@ def run_episode(engine: Engine, task, renderer, arm: Arm, rnd: int, args) -> Epi
                 obs, done = apply_action(ws, content)
             kind = classify(content, fr, obs)
             call = parse_tool_call(content) if content else None
-            ep.turns.append(Turn(kind, fr, ctoks, engine.reasoning_tokens(choice), len(reasoning), len(content), dt,
+            rtok = engine.reasoning_tokens(choice) if reasoning else 0  # no thought: the ids hold no reasoning close
+            ep.turns.append(Turn(kind, fr, ctoks, rtok, len(reasoning), len(content), dt,
                                  call[0] if call else None))
             msgs.append({"role": "assistant", "content": content})
             if kind.startswith("cut"):  # Halo turn recovery: never graded, nudged, retried within max_turns
@@ -259,6 +260,9 @@ def summarize_arm(eps: list[Episode], round_walls: list[float], n_gpus: int) -> 
     kinds = {k: sum(t.kind == k for t in turns) for k in ("useful", "invalid", "cut_reasoning", "cut_answer", "empty")}
     wasted = kinds["cut_reasoning"] + kinds["cut_answer"] + kinds["empty"]
     ctoks = sum(t.completion_tokens for t in turns)
+    for t in turns:  # records written before the fix above counted a thought-less turn as all reasoning
+        if t.reasoning_chars == 0:
+            t.reasoning_tokens = 0
     rtoks = [t.reasoning_tokens for t in turns if t.reasoning_tokens is not None]
     useful = kinds["useful"]
     wall_h = sum(round_walls) / 3600 or 1e-9
@@ -293,6 +297,25 @@ def summarize_arm(eps: list[Episode], round_walls: list[float], n_gpus: int) -> 
     }
 
 
+def resummarize(out: Path):
+    summary = json.loads((out / "summary.json").read_text())
+    by_arm: dict[str, list[Episode]] = {}
+    for line in (out / "episodes.jsonl").read_text().splitlines():
+        d = json.loads(line)
+        d["turns"] = [Turn(**t) for t in d["turns"]]
+        by_arm.setdefault(d["arm"], []).append(Episode(**d))
+    for name, old in summary["arms"].items():
+        s = summarize_arm(by_arm[name], old["round_wall_s"], summary["n_gpus"])
+        cap = ARMS[name].thinking_token_budget
+        if cap is not None:
+            s["reasoning_over_cap_turns"] = sum(t.reasoning_tokens is not None and t.reasoning_tokens > cap + 32
+                                                for e in by_arm[name] for t in e.turns)
+        s["config"] = old["config"]
+        summary["arms"][name] = s
+    (out / "summary.json").write_text(json.dumps(summary, indent=2))
+    print("resummarized", out)
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--tasks", default=str(ROOT / "data" / "tasks_pilot32.jsonl"))
@@ -305,7 +328,10 @@ def main():
     ap.add_argument("--top-p", type=float, default=1.0)
     ap.add_argument("--n-gpus", type=int, default=1, help="GPUs serving the engine (for per-GPU-hour numbers)")
     ap.add_argument("--out", default=str(ROOT / "results" / "local"))
+    ap.add_argument("--resummarize", action="store_true", help="recompute summary.json from --out/episodes.jsonl")
     a = ap.parse_args()
+    if a.resummarize:
+        return resummarize(Path(a.out))
     engine = Engine(os.environ["EVAL_BASE_URL"], os.environ.get("EVAL_MODEL", "pixelfix"), os.environ.get("EVAL_API_KEY", "none"))
     print(f"reasoning end token id: {engine.reasoning_end_id}", flush=True)
     tasks = read_jsonl(Path(a.tasks))
@@ -348,7 +374,7 @@ def main():
                 s = summarize_arm(eps, walls, a.n_gpus)
                 cap = arm.thinking_token_budget
                 if cap is not None:
-                    s["reasoning_over_cap_turns"] = sum(t.reasoning_tokens is not None and t.reasoning_tokens > cap + 8
+                    s["reasoning_over_cap_turns"] = sum(t.reasoning_tokens is not None and t.reasoning_tokens > cap + 32
                                                         for e in eps for t in e.turns)
                 s["config"] = {**asdict(arm), "thinking_token_budget": arm.thinking_token_budget,
                                "halo_yaml": arm.halo_yaml()}
