@@ -1,6 +1,7 @@
 # Halo rollouts that think less and finish more: removing wasted reasoning in Gemma 4 env-GRPO
 
-**Halo competition, optimization track (Gemma 4 26B-A4B): "make Halo faster and leaner".**
+**Halo competition, optimization track (Gemma 4 26B-A4B): "make Halo faster and leaner".**  
+Team lead: @harsharajkumar-273. Code: branch `rollout-opt` of [harsharajkumar-273/halo](https://github.com/harsharajkumar-273/halo/tree/rollout-opt/rollout_opt), folder `rollout_opt/`.
 One config key, with no code change to Halo, is the fix: **`rollout_max_answer_tokens: 2560`**, which sends vLLM `thinking_token_budget=1536`. It gives:
 
 - **Roughly doubles held-out success on hard multi-bug pages at inference**: base model 25.8% → 48–64% across four repeated runs (+38 points in the paired first run, 95% CI [+26, +50]). The base model with the cap beats PixelFix's 25-step browser-verified GRPO policy run without it.
@@ -196,6 +197,19 @@ EVAL_BASE_URL=http://127.0.0.1:8766/v1 EVAL_MODEL=mock python bench/rollout_benc
 - **Effort and cap trained together.** The training comparison ran `reasoning_effort: low` together with the cap, so its speed gain is for the pair. The rollout benchmark puts about 70% of the round-time cut on the cap alone (542 → 350 s, against 281 s with both).
 - **Two evaluation setups.** The benchmark samples at the training temperature (1.0, 12 turns) to measure rollouts as training sees them. The held-out evaluation uses temperature 0 and 10 turns. The absolute success rates are therefore not comparable between the two tables; the direction is the same.
 - **Timing is approximate.** Round wall-clock on a dedicated inference GPU stands in for a step's rollout phase. In training, the same GPU also receives weight syncs.
+
+## Third-party materials
+
+- **Halo 1.3.0** (whitecircle): the trainer, its environmental GRPO, the Gemma 4 recipe and chat template (`deploy/templates/gemma4-reasoning-effort.jinja` is an unmodified copy), and its public trainer and vLLM images. Halo is not modified.
+- **Gemma 4 26B-A4B** (`google/gemma-4-26B-A4B-it`, Google), used under the Gemma terms; weights downloaded from Hugging Face, not redistributed.
+- **vLLM 0.32** (as packaged in Halo's image) and **Playwright 1.65 / Chromium**, which render and grade the pages.
+- **PixelFix** (our own earlier project, branch `pixelfix`): the environment in `pixelfix/`, the task set and the training data. Its writeup lists where its page templates and eval pages come from. The held-out evaluation numbers above were measured in that project and are relayed here.
+- **Coding agent:** Claude Code (claude-opus-5-5) helped write the code, run the experiments and draft this writeup.
+
+## Platforms used
+
+- **Modal** (best-use track): every GPU run. The rollout benchmark ran on 1× H200 and the two matched training runs on 2× H200 each, one container per run built from Halo's 1.3.0 trainer image with Halo's vLLM packages and Chromium added (`deploy/halo_combined.Dockerfile`, `deploy/modal_bench.py`, `deploy/modal_train.py`). Hours and cost per run are in the compute log below.
+- **Hugging Face**: hosted the Gemma 4 weights and the PixelFix training data (`hrajkum/pixelfix-data`).
 
 ## Compute used
 
